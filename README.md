@@ -39,7 +39,7 @@ its top level:
 Or install it from skills.sh for Claude Code:
 
 ```bash
-npx skills add <github-owner>/design-to-unity --skill design-to-unity -g -a claude-code
+npx skills add Gamers-Lab/design-to-unity --skill design-to-unity -g -a claude-code
 ```
 
 
