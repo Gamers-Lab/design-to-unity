@@ -1,0 +1,12 @@
+# IDE settings
+.idea/
+.vscode/
+
+# Node dependencies and logs
+node_modules/
+*.log
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini

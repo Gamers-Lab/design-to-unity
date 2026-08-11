@@ -1,0 +1,772 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ui-export.spec/v1/schema.json",
+  "title": "ui-export manifest",
+  "description": "See SPEC.md. Rules that a schema cannot express (uniqueness, referential integrity, file existence, group contiguity) are enforced by scripts/validate.js.",
+  "type": "object",
+  "required": [
+    "format",
+    "formatVersion",
+    "project",
+    "designResolution",
+    "origin",
+    "spriteScale",
+    "colorSpace",
+    "fonts",
+    "screens"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "ui-export"
+    },
+    "formatVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    },
+    "designResolution": {
+      "type": "object",
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "origin": {
+      "const": "top-left"
+    },
+    "spriteScale": {
+      "type": "number",
+      "minimum": 1
+    },
+    "colorSpace": {
+      "enum": [
+        "sRGB"
+      ]
+    },
+    "unitySetup": {
+      "$ref": "#/$defs/unitySetup"
+    },
+    "fonts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/font"
+      }
+    },
+    "palette": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/paletteEntry"
+      }
+    },
+    "screens": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/screen"
+      }
+    }
+  },
+  "$defs": {
+    "unitySetup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "canvas": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "renderMode": {
+              "enum": [
+                "ScreenSpaceOverlay",
+                "ScreenSpaceCamera",
+                "WorldSpace"
+              ]
+            }
+          }
+        },
+        "canvasScaler": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "uiScaleMode": {
+              "enum": [
+                "ConstantPixelSize",
+                "ScaleWithScreenSize",
+                "ConstantPhysicalSize"
+              ]
+            },
+            "referenceResolution": {
+              "$ref": "#/$defs/vec2"
+            },
+            "screenMatchMode": {
+              "enum": [
+                "MatchWidthOrHeight",
+                "Expand",
+                "Shrink"
+              ]
+            },
+            "matchWidthOrHeight": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "spriteImport": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pixelsPerUnit": {
+              "type": "number",
+              "minimum": 1
+            },
+            "meshType": {
+              "enum": [
+                "FullRect",
+                "Tight"
+              ]
+            },
+            "generateMipMaps": {
+              "type": "boolean"
+            },
+            "filterMode": {
+              "enum": [
+                "Point",
+                "Bilinear",
+                "Trilinear"
+              ]
+            },
+            "compression": {
+              "enum": [
+                "Uncompressed",
+                "LowQuality",
+                "NormalQuality",
+                "HighQuality"
+              ]
+            },
+            "maxTextureSize": {
+              "type": "integer",
+              "minimum": 32
+            },
+            "alphaIsTransparency": {
+              "type": "boolean"
+            }
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "rect": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "border": {
+      "type": "object",
+      "required": [
+        "left",
+        "right",
+        "top",
+        "bottom"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "type": "number",
+          "minimum": 0
+        },
+        "right": {
+          "type": "number",
+          "minimum": 0
+        },
+        "top": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bottom": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "vec2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+    },
+    "unityRect": {
+      "type": "object",
+      "required": [
+        "anchorMin",
+        "anchorMax",
+        "pivot",
+        "anchoredPosition",
+        "sizeDelta"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "anchorMin": {
+          "$ref": "#/$defs/vec2"
+        },
+        "anchorMax": {
+          "$ref": "#/$defs/vec2"
+        },
+        "pivot": {
+          "$ref": "#/$defs/vec2"
+        },
+        "anchoredPosition": {
+          "$ref": "#/$defs/vec2"
+        },
+        "sizeDelta": {
+          "$ref": "#/$defs/vec2"
+        }
+      }
+    },
+    "paletteEntry": {
+      "type": "object",
+      "required": [
+        "id",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+        },
+        "value": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    },
+    "font": {
+      "type": "object",
+      "required": [
+        "family",
+        "weight",
+        "style",
+        "file"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 900
+        },
+        "style": {
+          "enum": [
+            "normal",
+            "italic"
+          ]
+        },
+        "file": {
+          "$ref": "#/$defs/relPath"
+        },
+        "tmpAsset": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "usage": {
+          "type": "string"
+        }
+      }
+    },
+    "relPath": {
+      "type": "string",
+      "pattern": "^[^/\\\\][^\\\\]*$"
+    },
+    "screen": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "spriteDir",
+        "layers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "spriteDir": {
+          "$ref": "#/$defs/relPath"
+        },
+        "description": {
+          "type": "string"
+        },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "type": "string"
+            },
+            "structuralPixels": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "totalPixels": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "antialiasPixels": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "layers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/layer"
+          }
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "interactable",
+        "rect",
+        "anchorHint",
+        "texts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "type": {
+          "enum": [
+            "art",
+            "panel",
+            "button",
+            "text"
+          ]
+        },
+        "group": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "interactable": {
+          "type": "boolean"
+        },
+        "action": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9]*$"
+        },
+        "variant": {
+          "type": "string"
+        },
+        "rect": {
+          "$ref": "#/$defs/rect"
+        },
+        "anchorHint": {
+          "type": "object",
+          "required": [
+            "horizontal",
+            "vertical"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "horizontal": {
+              "enum": [
+                "left",
+                "center",
+                "right",
+                "stretch"
+              ]
+            },
+            "vertical": {
+              "enum": [
+                "top",
+                "middle",
+                "bottom",
+                "stretch"
+              ]
+            }
+          }
+        },
+        "unity": {
+          "$ref": "#/$defs/unityRect"
+        },
+        "sprite": {
+          "$ref": "#/$defs/sprite"
+        },
+        "interaction": {
+          "$ref": "#/$defs/interaction"
+        },
+        "navigation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "up": {
+              "type": "string"
+            },
+            "down": {
+              "type": "string"
+            },
+            "left": {
+              "type": "string"
+            },
+            "right": {
+              "type": "string"
+            }
+          }
+        },
+        "texts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/textRun"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "sprite": {
+      "type": "object",
+      "required": [
+        "file",
+        "rect",
+        "pixelSize",
+        "scale"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/relPath"
+        },
+        "rect": {
+          "$ref": "#/$defs/rect"
+        },
+        "pixelSize": {
+          "$ref": "#/$defs/vec2"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 1
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "nineSlice": {
+          "$ref": "#/$defs/border"
+        },
+        "nineSliceSpritePx": {
+          "$ref": "#/$defs/border"
+        },
+        "sharedKey": {
+          "type": "string"
+        }
+      }
+    },
+    "interaction": {
+      "type": "object",
+      "required": [
+        "transition"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "transition": {
+          "enum": [
+            "none",
+            "colorTint",
+            "spriteSwap"
+          ]
+        },
+        "tint": {
+          "type": "object",
+          "required": [
+            "normal",
+            "highlighted",
+            "pressed",
+            "selected",
+            "disabled"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "normal": {
+              "$ref": "#/$defs/color"
+            },
+            "highlighted": {
+              "$ref": "#/$defs/color"
+            },
+            "pressed": {
+              "$ref": "#/$defs/color"
+            },
+            "selected": {
+              "$ref": "#/$defs/color"
+            },
+            "disabled": {
+              "$ref": "#/$defs/color"
+            },
+            "colorMultiplier": {
+              "type": "number",
+              "minimum": 1
+            },
+            "fadeDuration": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "highlighted": {
+              "$ref": "#/$defs/stateSprite"
+            },
+            "pressed": {
+              "$ref": "#/$defs/stateSprite"
+            },
+            "selected": {
+              "$ref": "#/$defs/stateSprite"
+            },
+            "disabled": {
+              "$ref": "#/$defs/stateSprite"
+            }
+          }
+        }
+      }
+    },
+    "textRun": {
+      "type": "object",
+      "required": [
+        "key",
+        "content",
+        "rect",
+        "baselineY",
+        "offsetInParent",
+        "font",
+        "color",
+        "align"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+        },
+        "content": {
+          "type": "string"
+        },
+        "baked": {
+          "type": "boolean"
+        },
+        "rect": {
+          "$ref": "#/$defs/rect"
+        },
+        "baselineY": {
+          "type": "number"
+        },
+        "offsetInParent": {
+          "type": "object",
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          }
+        },
+        "font": {
+          "type": "object",
+          "required": [
+            "family",
+            "size",
+            "weight",
+            "letterSpacing",
+            "lineHeight"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "family": {
+              "type": "string",
+              "minLength": 1
+            },
+            "size": {
+              "type": "number",
+              "minimum": 0
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900
+            },
+            "style": {
+              "enum": [
+                "normal",
+                "italic"
+              ]
+            },
+            "letterSpacing": {
+              "type": "number"
+            },
+            "lineHeight": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "align": {
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ]
+        },
+        "unity": {
+          "$ref": "#/$defs/unityRect"
+        }
+      }
+    },
+    "stateSprite": {
+      "type": "object",
+      "required": [
+        "file",
+        "rect",
+        "pixelSize",
+        "scale"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/relPath"
+        },
+        "rect": {
+          "$ref": "#/$defs/rect"
+        },
+        "pixelSize": {
+          "$ref": "#/$defs/vec2"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 1
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "nineSlice": {
+          "$ref": "#/$defs/border"
+        },
+        "nineSliceSpritePx": {
+          "$ref": "#/$defs/border"
+        },
+        "sharedKey": {
+          "type": "string"
+        },
+        "texts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "color"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "color": {
+                "$ref": "#/$defs/color"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
